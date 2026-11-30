@@ -1,0 +1,2 @@
+threads_per_block,runs,cpu_csr_us,gpu_csr_us,gpu_ell_us,csr_speedup,ell_speedup,cpu_csr_gflops,gpu_csr_gflops,gpu_ell_gflops,ell_over_csr_time
+256,1,189.68,56.94,67.12,3.331,2.826,42.25,140.76,119.41,1.179

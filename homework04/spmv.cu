@@ -78,8 +78,7 @@ void allocate_ell_gpu(unsigned int* col_ind, double* vals, int m, int n,
     CopyData<double>(vals, ell_size, sizeof(double), dev_vals);
 
     // x has one entry per matrix column. The original column count isn't
-    // passed in (n is the ELL width), so this assumes a square matrix (m == n),
-    // which holds for cant and any symmetric matrix.
+    // passed in (n is the ELL width), so square matrix 
     CopyData<double>(x, m, sizeof(double), dev_x);
 
     checkCudaErrors(cudaMalloc((void**) dev_b, sizeof(double) * m));

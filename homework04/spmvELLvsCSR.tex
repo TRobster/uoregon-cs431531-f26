@@ -1,0 +1,46 @@
+\documentclass[11pt, letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{csvsimple}
+
+\title{SPMV for CSR and COO Implementations}
+\author{Trevor Robbins}
+\date{November 18, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{Introduction}
+
+In this report, I will be discussing the implementation of the Sparse Matrix-Vector Multiplication (SPMV) algorithm on three different data structures, that being Compressed Sparse-Row (CSR), Coordinate (COO) and ELL on the GPU. Defining the given algorithm, for a given sparse matrix $A$ mostly composed of zeros, multiplied by a dense vector $x$, its product is defined as a dense vector $y$ in the form $y = Ax$. In common practice, this is the backbone of many scientific computing applications such as solving linear systems of equations. Regarding our data structures, these lay out the way that a given sparse matrix is laid out in memory. Starting off with COO, this stores row, column, and its associated value in an $(i, j, k)$ format, where three separate arrays have a given length of number of non zero (NNZ) elements. Moving onto CSR, there are a total of three arrays, that being column indices, row-pointers, and values, where the only differing length is the row-pointer, having the length of a column or number or rows plus 1. Finally, we have the ELLPACK data structure, which for an $m \times n$ matrix, stores in column major order two separate arrays, both being of length $m \times \text{NNZ}_{\max}$. For any row with $\text{NNZ} < \text{NNZ}_{\max}$, padding with 0's is ensured, which in practice is incredibly efficient for memory coalescing.
+
+\section*{Results}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{speedup.png}
+    \caption{GPU speedup over 28-thread CPU CSR (single run).}
+    \label{fig:speedup}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{times.png}
+    \caption{SpMV runtime, CSR vs ELL on the GPU (single run).}
+    \label{fig:times}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \csvautotabular{results.csv}
+    \caption{SpMV benchmark results from \texttt{results.csv}.}
+    \label{fig:results}
+\end{figure}
+
+In the results, I decided to do a flat comparison for ELL against CSR for 256 threads. For the case of this deployment, 256 made the most sense as shared memory wasn't implemented, and rather in its place was a shuffle down tree reduction. If shared memory were to be implemented, I would tile with chunks of 512 threads. Regardless, we can notice a very impressive speedup over the CPU 28-thread implementation with a range of 2.83 to 3.33x for the GPU. The 0.5x difference between the CSR and ELLPACK implementation can likely be chalked down to a couple reasons. The first is that baseline ELLPACK has a higher memory footprint than CSR, having two dense arrays with added padding rather than CSR's singular contiguous NNZ array with an added compact row pointer array. Another reason is that the CSR version could be utilizing more of the GPU's hardware potential than the ELLPACK implementation, with usage of warp-register reduction rather than per thread dot products, which could be invested further with profiling tools. There's one final reason, that being an included iff statement in the ELLPACK implementation for read and write access. In the version, I decided to do a branch that skips all padded zeros per thread to skip potential loads. In retrospect however, this could actually harm performance, as to check the conditional, the hardware itself has to load the value and pass through the boolean per thread, further INCREASING memory loading per operation, not slowing it down.
+
+\end{document}
