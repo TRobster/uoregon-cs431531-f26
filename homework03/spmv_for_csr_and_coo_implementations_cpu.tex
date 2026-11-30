@@ -1,0 +1,59 @@
+\documentclass[11pt, letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{csvsimple}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\title{\textbf{SPMV for CSR and COO Implementations (CPU)}}
+\author{Trevor Robbins \\ CS431 --- Professor Choi}
+\date{November 18th, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+In this report, I will be discussing the implementation of the Sparse Matrix-Vector Multiplication (SPMV) algorithm on two different data structures, that being Compressed Sparse-Row (CSR) and Coordinate (COO) on the CPU using sequential (serial) vs parallel execution. Defining the given algorithm, for a given sparse matrix $A$ mostly composed of zeros, multiplied by a dense vector $x$, its product is defined as a dense vector $y$ in the form $y = Ax$. In common practice, this is the backbone of many scientific computing and machine learning applications such as solving linear systems of equations. Regarding our data structures, these represent the way that a given sparse matrix is laid out in memory. Starting off with COO, this stores row, column, and its associated value in an $(i, j, k)$ format, where three separate arrays have a given length of number of non zero (NNZ) elements. Moving onto CSR, there are a total of three arrays, that being column indices, row-pointers, and values, where the only differing length is the row-pointer, having the length of a column or number or rows plus 1.
+
+\section{Figures and Experimental Data}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{times.png}
+    \caption{SpMV runtime for COO vs. CSR across thread counts (mean of 20 runs).}
+    \label{fig:times}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{speedup.png}
+    \caption{Speedup over serial execution for parallel COO (per-row locks) and parallel CSR.}
+    \label{fig:speedup}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Recorded timing and performance results from \texttt{results.csv}.}
+    \label{tab:results}
+    \small
+    \adjustbox{max width=\textwidth}{%
+        \csvautobooktabular[respect all]{results.csv}%
+    }
+\end{table}
+
+\section{Results}
+
+In the results section, we will discuss the findings. The most shocking of the discoveries is that the COO implementation is completely beaten by the sequential version until 16 threads are deployed in the OpenMP implementation. My assumption is that in the COO OpenMP version, locks are used per thread to ensure mutual exclusion for data, however this is stored in an array. Because each thread is passing the lock in and out per access of a NNZ, these would cause an increase of memory traffic, as well as increased work per NNZ, increasing the total execution time and furthering bottlenecks in this implementation. Overall, this speedup achieved a maximum of almost eight times for 64 threads.
+
+Moving on the CSR implementation, we can notice practically a linear scaling per thread up to the maximum of 64-threads. This is due to the simplicity of this parallel implementation, focusing on a couple key advantages of the CSR format. The first is that for a given row of NNZ, each thread serves to execute the dot product for a local accumulator. Given a static split in the division of work across threads, this means that work is evenly split across contiguous blocks of memory. Theoretically according to Amdahl's law, this means that partitions of the SPMV scales with this static split, and as previously noted this tracks the best. However, this isn't perfect, as thread launching/scheduling, and a much bigger issue, CPU memory bandwidth, serve as key bottlenecks to slow this implementation down. This would be for further investigation beyond the 64-thread count.
+
+\end{document}
