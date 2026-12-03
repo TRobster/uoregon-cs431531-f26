@@ -492,6 +492,12 @@ void spmv_coo_naive(int world_rank, int world_size, int* row_ind, int* col_ind, 
 	// STEP 1 Calculate how much work each node needs to do
     // Rank 0 now determines how work will be distributed among the ranks
     int nnz_per_rank = 0;
+
+    if (world_rank == 0)
+    {
+        // rounded up 
+        nnz_per_rank = (nnz + world_size - 1) / world_size; 
+    }
 	// TODO 
 	// --------------------------------------------------------------------
 
@@ -503,10 +509,20 @@ void spmv_coo_naive(int world_rank, int world_size, int* row_ind, int* col_ind, 
     start = MPI_Wtime();
 	// broadcast nnz_per_rank and nnz
 	// TODO
+    MPI_Bcast(&nnz_per_rank, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Bcast(&nnz, 1, MPI_INT, 0, MPI_COMM_WORLD);
     // broadcasting m and n
 	// TODO 
+    MPI_Bcast(&m, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Bcast(&n, 1, MPI_INT, 0, MPI_COMM_WORLD);
 	// Lastly, broadcast the input vector x
 	// TODO
+    if (world_rank != 0)
+    {
+        vector_x = (double*) malloc(sizeof(double) * n);
+        assert(vector_x);
+    }
+    MPI_Bcast(vector_x, n, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 	// stop timer and record it in the timer array
     end = MPI_Wtime();
     timer[VEC_BCAST_TIME] = end - start;
