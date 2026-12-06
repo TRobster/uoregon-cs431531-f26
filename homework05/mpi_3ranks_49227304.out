@@ -1,0 +1,33 @@
+-----------------------------------------------------
+Matrix name:     cant/cant.mtx
+Matrix size:     62451 x 62451 => 2034917
+-----------------------------------------------------
+Is matrix:       1
+Is sparse:       1
+-----------------------------------------------------
+Is complex:      0
+Is real:         1
+Is integer:      0
+Is pattern only: 0
+-----------------------------------------------------
+Is general:      0
+Is symmetric:    1
+Is skewed:       0
+Is hermitian:    0
+-----------------------------------------------------
+Matrix file name: cant/cant.mtx ... file loaded.
+Expanding symmetric matrix ... done
+  Total # of non-zeros is 4007383
+Vector file name: cant/b.mtx ... file loaded
+Calculating COO SpMV ... done
+Result file name: ./res_3ranks.mtx ... file saved
+Module		Time
+Load		0.784104
+Vec Bcast	0.016427
+Mat Scatter	0.007293
+Lock Init	0.000328
+COO SpMV	0.010793
+Res Reduce	0.000648
+Store		0.024422
+Calculating COO SpMV ... done
+Calculating COO SpMV ... done

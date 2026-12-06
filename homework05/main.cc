@@ -19,6 +19,12 @@
 #define RES_REDUCE_TIME  5
 #define STORE_TIME       6
 
+/*
+Author: Trevor Robbins
+Class: CS431
+Project: Homework 5
+Due Date: 12/2/26
+*/
 
 int main(int argc, char** argv)
 {
