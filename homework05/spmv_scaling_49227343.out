@@ -71,3 +71,110 @@ Store		0.270854
 max difference from cant/ans.mtx: 1.00044e-10
 
 ===== 2 node(s), 1 MPI task(s) per node, 28 OpenMP thread(s) per task
+Calculating COO SpMV ... done
+-----------------------------------------------------
+Matrix name:     cant/cant.mtx
+Matrix size:     62451 x 62451 => 2034917
+-----------------------------------------------------
+Is matrix:       1
+Is sparse:       1
+-----------------------------------------------------
+Is complex:      0
+Is real:         1
+Is integer:      0
+Is pattern only: 0
+-----------------------------------------------------
+Is general:      0
+Is symmetric:    1
+Is skewed:       0
+Is hermitian:    0
+-----------------------------------------------------
+Matrix file name: cant/cant.mtx ... file loaded.
+Expanding symmetric matrix ... done
+  Total # of non-zeros is 4007383
+Vector file name: cant/b.mtx ... file loaded
+Calculating COO SpMV ... done
+Result file name: scaling/res_2nodes_1tasks_28threads.mtx ... file saved
+Module		Time
+Load		0.782076
+Vec Bcast	0.018000
+Mat Scatter	0.034489
+Lock Init	0.000353
+COO SpMV	0.068708
+Res Reduce	0.000723
+Store		0.107946
+max difference from cant/ans.mtx: 1.00044e-10
+
+===== 3 node(s), 1 MPI task(s) per node, 28 OpenMP thread(s) per task
+Calculating COO SpMV ... done
+Calculating COO SpMV ... done
+-----------------------------------------------------
+Matrix name:     cant/cant.mtx
+Matrix size:     62451 x 62451 => 2034917
+-----------------------------------------------------
+Is matrix:       1
+Is sparse:       1
+-----------------------------------------------------
+Is complex:      0
+Is real:         1
+Is integer:      0
+Is pattern only: 0
+-----------------------------------------------------
+Is general:      0
+Is symmetric:    1
+Is skewed:       0
+Is hermitian:    0
+-----------------------------------------------------
+Matrix file name: cant/cant.mtx ... file loaded.
+Expanding symmetric matrix ... done
+  Total # of non-zeros is 4007383
+Vector file name: cant/b.mtx ... file loaded
+Calculating COO SpMV ... done
+Result file name: scaling/res_3nodes_1tasks_28threads.mtx ... file saved
+Module		Time
+Load		0.700834
+Vec Bcast	0.021678
+Mat Scatter	0.032519
+Lock Init	0.000349
+COO SpMV	0.175108
+Res Reduce	0.002913
+Store		0.035594
+max difference from cant/ans.mtx: 6839.12
+
+===== 4 node(s), 1 MPI task(s) per node, 28 OpenMP thread(s) per task
+Calculating COO SpMV ... done
+Calculating COO SpMV ... done
+Calculating COO SpMV ... done
+-----------------------------------------------------
+Matrix name:     cant/cant.mtx
+Matrix size:     62451 x 62451 => 2034917
+-----------------------------------------------------
+Is matrix:       1
+Is sparse:       1
+-----------------------------------------------------
+Is complex:      0
+Is real:         1
+Is integer:      0
+Is pattern only: 0
+-----------------------------------------------------
+Is general:      0
+Is symmetric:    1
+Is skewed:       0
+Is hermitian:    0
+-----------------------------------------------------
+Matrix file name: cant/cant.mtx ... file loaded.
+Expanding symmetric matrix ... done
+  Total # of non-zeros is 4007383
+Vector file name: cant/b.mtx ... file loaded
+Calculating COO SpMV ... done
+Result file name: scaling/res_4nodes_1tasks_28threads.mtx ... file saved
+Module		Time
+Load		0.741230
+Vec Bcast	0.020763
+Mat Scatter	0.025934
+Lock Init	0.000341
+COO SpMV	0.056897
+Res Reduce	0.006808
+Store		0.025280
+max difference from cant/ans.mtx: 1.00044e-10
+

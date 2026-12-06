@@ -21,11 +21,13 @@
 
 module load gcc/13.1.0 openmpi/4.1.5
 make || exit 1
-mkdir -p scaling
+# a folder per job, so jobs running at the same time never write the same result file
+results=scaling/$SLURM_JOB_ID
+mkdir -p "$results"
 
 run() {   # run <nodes> <MPI tasks per node> <OpenMP threads per task>
     local nodes=$1 per_node=$2 threads=$3
-    local result=scaling/res_${nodes}nodes_${per_node}tasks_${threads}threads.mtx
+    local result=$results/res_${nodes}nodes_${per_node}tasks_${threads}threads.mtx
     echo "===== $nodes node(s), $per_node MPI task(s) per node, $threads OpenMP thread(s) per task"
     OMP_NUM_THREADS=$threads srun --nodes="$nodes" --ntasks-per-node="$per_node" --cpus-per-task="$threads" \
         ./spmv cant/cant.mtx cant/b.mtx "$result"
