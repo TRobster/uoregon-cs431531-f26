@@ -1,0 +1,67 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{SPMV for COO for distributed systems using MPI (CPU)}}\\[0.6em]
+    {\large CS431}\\[0.4em]
+    \text{[Student Name]} \quad $|$ \quad \text{[Date]}
+\end{center}
+
+\vspace{0.5em}
+\hrule
+\vspace{1.2em}
+
+In this report, I will be discussing the implementation of the Sparse Matrix-Vector Multiplication (SPMV) algorithm on the Coordinate (COO) data structure using parallel execution on CPUs across multiple distributed nodes. Defining the given algorithm, for a given sparse matrix A mostly composed of zeros, multiplied by a dense vector x, its product is defined as a dense vector y in the form y = Ax. COO stores row, column, and its associated value in an (i, j, k) format, where three separate arrays have a given length of number of non zero (NNZ) elements. Defining the scope of OpenMPI, this program will be taking advantage of the ranks and nodes systems. Ranks are the division of work across processes given a subroutine written for each individual rank, where a leader is responsible for the collective unification of data. The leader rank, typically noted as 0, distributes the work then unites once the operation is completed, using API calls such as \texttt{MPI\_Bcast()}, \texttt{MPI\_Scatter()}, and \texttt{MPI\_Reduce()}. In this context, our size variables and vectors are broadcasted to all ranks, operations are scattered across rank partial vectors, then a reduction for summation is completed into the final vector y in the leader rank of 0.
+
+\vspace{0.8em}
+
+Before analysis, our main parameter for testing will be defined as cores. Cores can be shown as the number of OpenMP threads multiplied by the number of OpenMPI ranks. Analyzing the results, we can see that for the given iterations of data across five different runs, speedup is a direct inverse of the projected result when work is parallelized across increasing the number of cores. In this case, there are a couple factors that help explain such a slowdown. One of these is that SPMV as an operation is primarily memory bound. When testing in HW3, we discovered that SPMV COO is generally less efficient than CSR. On top of this discovery, adding additional API calls from MPI increases total overhead, with scattering the memory for the given problem across ranks. With splitting our memory across network interface cards (NICs), this further increases the bottleneck of memory bandwidth decreasing our total runtime as NICs are slower than memory transfer. Since transfer is slower and API calls add increased overhead, this implementation can be considered communication bound, where the results show that the collective MPI calls dominate parallel time, upwards of 79\% for the 112 core case.
+
+\begin{table}[h]
+    \centering
+    \caption{Communication overhead and SpMV efficiency across node and core configurations.}
+    \label{tab:scaling}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Configuration} & \textbf{Ranks/Node $\times$ Threads} & \textbf{Total Cores} & \textbf{Comm. Share} & \textbf{SpMV Efficiency} \\
+        \midrule
+        1 node  & $4 \times 1$  & 4   & 77\% & 100.0\% \\
+        1 node  & $1 \times 28$ & 28  & 0\% (1 rank) & 2.5\% \\
+        2 nodes & $1 \times 28$ & 56  & 42\% & 1.0\% \\
+        3 nodes & $1 \times 28$ & 84  & 63\% & 1.2\% \\
+        4 nodes & $1 \times 28$ & 112 & 79\% & 2.9\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{https://lh3.googleusercontent.com/gg/AJWXcNfhpS54MuJyoIU0Vq-egNNljGOOQ_NewskYhPhDxxTKwG08nCzxLkXnFr4w2QNPTqtXTCH2SciPKbpGj2Xh6iJ0hfHfRIqMO4fflKyD99duQM1f-v_RlbTufxiEBXmoWbphXukARbbHmHHrzMDKTRZqUURm7gKI6CMW5gl_DyUnSHB-s9jvmxUy51Y8uPnUFuPTVfFe2J-SrRY1bmHFOLsSpUHySylB1EjT6A9_6-NXkqqdmrMHW3uREtjxDxBounI9C3oHSgnFZg9j-MJTCvhFGAU60JH_Mg=s0}
+    \caption{Breakdown of parallel execution time on rank 0 showing communication overhead against COO SpMV computation across node and core configurations.}
+    \label{fig:comm_overhead}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{https://lh3.googleusercontent.com/gg/AJWXcNfXhC45kt73GxOcZJPffJTyQKfUxCVrmsutqvS52EPQEcJvipw6HaMDTeh0UNb9cGqxczYTb7LOgp89XCXoDMktLb9k0KTRYY4hUwz76ZSbk4j9a1EkUPmfcnQfrrMiKYuZ6xydiZw4LK7YM2tq85ErCJX_y96MOx3V22v-Pn5l7phyXB9-Kov0_mP_C4YK84XQv8x3Rav8uGs1f6vxCjvxitF4CgMvy3G9Rkc5wLR8zCeyhwrlBHnMX_91z6_9HE9TkYOmMWhh7ecnkqe3pGQcTxATSpLT=s0}
+    \caption{COO SpMV execution time and efficiency against a single thread across increasing OpenMP threads and MPI ranks.}
+    \label{fig:spmv_thread_scaling}
+\end{figure}
+
+\end{document}
