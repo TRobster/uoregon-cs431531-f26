@@ -1,0 +1,40 @@
+#!/bin/bash
+#SBATCH --account=smearlab           ### cis431_531 rejects my jobs
+#SBATCH --partition=compute          ### queue to submit to
+#SBATCH --job-name=spmv_scaling      ### job name
+#SBATCH --output=spmv_scaling_%j.out ### file in which to store job stdout
+#SBATCH --error=spmv_scaling_%j.err  ### file in which to store job stderr
+#SBATCH --time=15                    ### wall-clock time limit, in minutes
+#SBATCH --mem=16G                    ### memory limit per node
+#SBATCH --nodes=4                    ### up to 4 nodes, as READ.ME suggests
+#SBATCH --ntasks-per-node=1          ### 1 MPI task per node ...
+#SBATCH --cpus-per-task=28           ### ... with 28 cores for OpenMP
+
+# Runs the variations from READ.ME inside this one 4 node job:
+#   1 node with 4 MPI tasks of 1 core each (the test setup)
+#   1, 2, 3 and 4 nodes with 1 MPI task per node and 28 OpenMP threads per task
+#
+#   sbatch spmv_scaling.batch
+#
+# Talapas's openmpi/4.1.5 has no working mpirun, so srun starts the MPI tasks. srun is given the cores per task
+# itself, since it does not take them from the job.
+
+module load gcc/13.1.0 openmpi/4.1.5
+make || exit 1
+mkdir -p scaling
+
+run() {   # run <nodes> <MPI tasks per node> <OpenMP threads per task>
+    local nodes=$1 per_node=$2 threads=$3
+    local result=scaling/res_${nodes}nodes_${per_node}tasks_${threads}threads.mtx
+    echo "===== $nodes node(s), $per_node MPI task(s) per node, $threads OpenMP thread(s) per task"
+    OMP_NUM_THREADS=$threads srun --nodes="$nodes" --ntasks-per-node="$per_node" --cpus-per-task="$threads" \
+        ./spmv cant/cant.mtx cant/b.mtx "$result"
+    # the ranks add in a different order than the reference, so expect differences near 1e-10, not 0
+    paste "$result" cant/ans.mtx | awk 'NR > 1 { d = $1 - $2; if (d < 0) d = -d; if (d > m) m = d }
+        END { printf "max difference from cant/ans.mtx: %g\n\n", m }'
+}
+
+run 1 4 1
+for nodes in 1 2 3 4; do
+    run "$nodes" 1 28
+done

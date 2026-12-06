@@ -1,0 +1,73 @@
+make: Nothing to be done for 'all'.
+===== 1 node(s), 4 MPI task(s) per node, 1 OpenMP thread(s) per task
+Calculating COO SpMV ... done
+Calculating COO SpMV ... done
+Calculating COO SpMV ... done
+-----------------------------------------------------
+Matrix name:     cant/cant.mtx
+Matrix size:     62451 x 62451 => 2034917
+-----------------------------------------------------
+Is matrix:       1
+Is sparse:       1
+-----------------------------------------------------
+Is complex:      0
+Is real:         1
+Is integer:      0
+Is pattern only: 0
+-----------------------------------------------------
+Is general:      0
+Is symmetric:    1
+Is skewed:       0
+Is hermitian:    0
+-----------------------------------------------------
+Matrix file name: cant/cant.mtx ... file loaded.
+Expanding symmetric matrix ... done
+  Total # of non-zeros is 4007383
+Vector file name: cant/b.mtx ... file loaded
+Calculating COO SpMV ... done
+Result file name: scaling/res_1nodes_4tasks_1threads.mtx ... file saved
+Module		Time
+Load		0.718791
+Vec Bcast	0.012071
+Mat Scatter	0.028094
+Lock Init	0.000380
+COO SpMV	0.008443
+Res Reduce	0.001731
+Store		0.149313
+max difference from cant/ans.mtx: 1.00044e-10
+
+===== 1 node(s), 1 MPI task(s) per node, 28 OpenMP thread(s) per task
+-----------------------------------------------------
+Matrix name:     cant/cant.mtx
+Matrix size:     62451 x 62451 => 2034917
+-----------------------------------------------------
+Is matrix:       1
+Is sparse:       1
+-----------------------------------------------------
+Is complex:      0
+Is real:         1
+Is integer:      0
+Is pattern only: 0
+-----------------------------------------------------
+Is general:      0
+Is symmetric:    1
+Is skewed:       0
+Is hermitian:    0
+-----------------------------------------------------
+Matrix file name: cant/cant.mtx ... file loaded.
+Expanding symmetric matrix ... done
+  Total # of non-zeros is 4007383
+Vector file name: cant/b.mtx ... file loaded
+Calculating COO SpMV ... done
+Result file name: scaling/res_1nodes_1tasks_28threads.mtx ... file saved
+Module		Time
+Load		0.725791
+Vec Bcast	0.000031
+Mat Scatter	0.000052
+Lock Init	0.000340
+COO SpMV	0.049790
+Res Reduce	0.000083
+Store		0.270854
+max difference from cant/ans.mtx: 1.00044e-10
+
+===== 2 node(s), 1 MPI task(s) per node, 28 OpenMP thread(s) per task
