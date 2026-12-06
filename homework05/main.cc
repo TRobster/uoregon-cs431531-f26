@@ -577,7 +577,23 @@ void spmv_coo_naive(int world_rank, int world_size, int* row_ind, int* col_ind, 
     // Scatter the data to each node
 	// There should be 3 scatters - one for row_ind, one for col_ind, and
 	// one for val
-	// TODO
+	// Rank 0 keeps its own chunk where it already is (the first nnz_per_rank
+	// elements), so it receives in place
+    if(world_rank == 0) {
+        MPI_Scatter(row_ind, nnz_per_rank, MPI_INT, MPI_IN_PLACE, nnz_per_rank,
+                    MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Scatter(col_ind, nnz_per_rank, MPI_INT, MPI_IN_PLACE, nnz_per_rank,
+                    MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Scatter(val, nnz_per_rank, MPI_DOUBLE, MPI_IN_PLACE, nnz_per_rank,
+                    MPI_DOUBLE, 0, MPI_COMM_WORLD);
+    } else {
+        MPI_Scatter(NULL, nnz_per_rank, MPI_INT, row_ind, nnz_per_rank,
+                    MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Scatter(NULL, nnz_per_rank, MPI_INT, col_ind, nnz_per_rank,
+                    MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Scatter(NULL, nnz_per_rank, MPI_DOUBLE, val, nnz_per_rank,
+                    MPI_DOUBLE, 0, MPI_COMM_WORLD);
+    }
     end = MPI_Wtime();
     timer[MAT_SCATTER_TIME] = end - start;
 	// --------------------------------------------------------------------
@@ -597,9 +613,20 @@ void spmv_coo_naive(int world_rank, int world_size, int* row_ind, int* col_ind, 
     double* res_coo = (double*) malloc(sizeof(double) * m);;
     assert(res_coo);
 
+    // The last rank's chunk ends with the zero padding from STEP 3. Padded
+    // entries have row and column index 0, which would index element -1, so
+    // each rank only works on the real non-zeros it holds.
+    int local_nnz = nnz - world_rank * nnz_per_rank;
+    if(local_nnz > nnz_per_rank) {
+        local_nnz = nnz_per_rank;
+    }
+    if(local_nnz < 0) {
+        local_nnz = 0;
+    }
+
     fprintf(stdout, "Calculating COO SpMV ... ");
     // Calculate SPMV using COO
-    spmv_coo(row_ind, col_ind, val, m, n, nnz_per_rank, vector_x, res_coo, 
+    spmv_coo(row_ind, col_ind, val, m, n, local_nnz, vector_x, res_coo,
              writelock);
     fprintf(stdout, "done\n");
     end = MPI_Wtime();
@@ -621,7 +648,8 @@ void spmv_coo_naive(int world_rank, int world_size, int* row_ind, int* col_ind, 
     }
     start = MPI_Wtime();
 	// Get the result from everyone and calculate the final result
-	// TODO
+    MPI_Reduce(res_coo, res_coo_final, m, MPI_DOUBLE, MPI_SUM, 0,
+               MPI_COMM_WORLD);
     end = MPI_Wtime();
     timer[RES_REDUCE_TIME] = end - start;
 	// --------------------------------------------------------------------
@@ -629,9 +657,9 @@ void spmv_coo_naive(int world_rank, int world_size, int* row_ind, int* col_ind, 
 	*res = res_coo_final;
 
 	// Clean up
+    // res_coo_final is not freed here: it is the result main() stores next
     free(res_coo);
     if(world_rank == 0) {
-        free(res_coo_final);
         free(vector_x);
         free(row_ind);
         free(col_ind);
