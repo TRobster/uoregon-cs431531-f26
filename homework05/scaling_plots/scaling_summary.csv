@@ -1,0 +1,6 @@
+Configuration,Cores,Runs,Vec Bcast,Mat Scatter,Res Reduce,Communication,COO SpMV,Parallel total,Comm share %,Ideal SpMV,SpMV efficiency %,Load,Store
+"1 node, 4 ranks x 1 thread",4,3,16.052,10.131,0.966,30.373,8.584,39.328,77.23,8.584,100.0,814.5,149.3
+"1 node, 1 rank x 28 threads",28,3,0.031,0.055,0.083,0.166,49.79,50.296,0.33,1.2263,2.4629,725.8,39.7
+"2 nodes, 1 rank x 28 threads",56,3,18.0,20.358,0.723,41.689,64.328,101.342,42.2749,0.6131,0.9532,732.8,41.1
+"3 nodes, 1 rank x 28 threads",84,3,27.447,28.864,2.913,57.11,33.128,91.531,63.4058,0.4088,1.2339,871.7,35.6
+"4 nodes, 1 rank x 28 threads",112,3,13.618,25.357,2.399,41.264,10.592,51.959,78.8275,0.3066,2.8944,795.6,28.3
